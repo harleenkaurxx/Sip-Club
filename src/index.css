@@ -1,0 +1,448 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    color: #8f183f;
+    background: #fff1d6;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-width: 320px;
+  }
+
+  a,
+  button {
+    outline-offset: 5px;
+  }
+
+  a {
+    transition: opacity 180ms ease;
+  }
+
+  a:hover {
+    opacity: 0.72;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    font-size: clamp(3.5rem, 8.5vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.075em;
+    text-transform: uppercase;
+  }
+}
+
+.hero {
+  isolation: isolate;
+  transition:
+    background-color 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero::after {
+  position: absolute;
+  inset: auto auto 4% -7%;
+  width: 22vw;
+  height: 22vw;
+  min-width: 180px;
+  min-height: 180px;
+  content: "";
+  border: 45px solid var(--hero-accent, #ffb45e);
+  border-radius: 999px;
+  opacity: 0.9;
+  transition:
+    border-color 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease;
+  z-index: -1;
+}
+
+.hero-layout {
+  grid-template-areas:
+    "copy"
+    "visual"
+    "cta";
+}
+
+.hero-copy {
+  grid-area: copy;
+}
+
+.hero-visual {
+  grid-area: visual;
+}
+
+.hero-cta-row {
+  grid-area: cta;
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 2.38em;
+}
+
+.hero-title-line {
+  display: block;
+  animation: hero-copy-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-title-line:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.hero-title-line:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.hero-description {
+  min-height: 3.1em;
+  animation: hero-copy-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.hero-selector {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.45rem;
+  border-top: 1px solid currentColor;
+  font-size: clamp(0.55rem, 1.8vw, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.54;
+  transition:
+    opacity 220ms ease,
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms ease;
+}
+
+.hero-selector + .hero-selector {
+  margin-left: 0.35rem;
+}
+
+.hero-selector.is-active {
+  padding-inline: 0.75rem;
+  border-top-color: #fff1d6;
+  border-radius: 0 0 1rem 1rem;
+  color: #8f183f;
+  background: #fff1d6;
+  opacity: 1;
+  box-shadow: 0 10px 24px rgba(99, 0, 30, 0.14);
+}
+
+.hero-selector:hover:not(.is-active) {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+.hero-photo-float {
+  animation: float 6.5s ease-in-out infinite;
+}
+
+.hero-drink-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px 999px 3rem 3rem;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(22px) scale(0.93) rotate(-1.5deg);
+  filter: drop-shadow(0 30px 45px rgba(99, 0, 30, 0.28));
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.hero-drink-image.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotate(0deg);
+}
+
+.hero-ingredient {
+  position: absolute;
+  overflow: hidden;
+  border: 5px solid rgba(255, 241, 214, 0.78);
+  border-radius: 999px;
+  background: rgba(255, 241, 214, 0.25);
+  box-shadow: 0 18px 40px rgba(99, 0, 30, 0.22);
+  pointer-events: none;
+}
+
+.hero-ingredient-one {
+  top: 7%;
+  left: -7%;
+  width: clamp(4.75rem, 8.2vw, 7.25rem);
+  aspect-ratio: 1;
+  animation: float-ingredient-left 7s ease-in-out infinite;
+}
+
+.hero-ingredient-two {
+  right: -4%;
+  bottom: 11%;
+  width: clamp(5.75rem, 10vw, 8.75rem);
+  aspect-ratio: 1;
+  animation: float-ingredient-right 8s ease-in-out infinite;
+}
+
+.hero-ingredient-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(0.84) rotate(-8deg);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-ingredient-img.is-active {
+  opacity: 1;
+  transform: scale(1.04) rotate(0deg);
+}
+
+.round-cta {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.round-cta:hover {
+  transform: rotate(-8deg) scale(1.06);
+  background: #c8ef75;
+  opacity: 1;
+  box-shadow: 0 16px 32px rgba(99, 0, 30, 0.18);
+}
+
+.product-card {
+  cursor: pointer;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card img {
+  transform: scale(1.001);
+}
+
+.product-card:hover img {
+  transform: scale(1.045);
+}
+
+.product-card:nth-child(1) {
+  color: #fff1d6;
+}
+
+.product-card:nth-child(2),
+.product-card:nth-child(3),
+.product-card:nth-child(4) {
+  color: #8f183f;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.float-image {
+  animation: float 6s ease-in-out infinite;
+}
+
+.ending {
+  isolation: isolate;
+}
+
+.drawer-backdrop {
+  animation: fade-in 220ms ease both;
+}
+
+.drawer-panel {
+  animation: slide-in-right 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0.5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-0.5deg);
+  }
+}
+
+@keyframes float-ingredient-left {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-3deg);
+  }
+}
+
+@keyframes float-ingredient-right {
+  0%,
+  100% {
+    transform: translateY(0) rotate(8deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(12deg);
+  }
+}
+
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .float-image,
+  .hero-photo-float,
+  .hero-ingredient-one,
+  .hero-ingredient-two,
+  .hero-title-line,
+  .hero-description {
+    animation: none;
+  }
+
+  .reveal,
+  .hero-drink-image,
+  .hero-ingredient-img {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-layout {
+    grid-template-areas:
+      "copy visual"
+      "cta visual";
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: clamp(2rem, 5vw, 6rem);
+    padding-top: 1.5rem;
+    padding-bottom: 2.75rem;
+  }
+
+  .hero-copy {
+    align-self: end;
+  }
+
+  .hero-cta-row {
+    align-self: start;
+    margin-top: 1.5rem;
+  }
+
+  .hero-visual {
+    align-self: center;
+  }
+
+  .hero-title {
+    min-height: 2.4em;
+  }
+
+  .hero-description {
+    min-height: 1.8em;
+  }
+
+  .hero-selector {
+    flex-direction: row;
+    gap: 0.45rem;
+    padding: 0.9rem 0.5rem;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero::after {
+    display: none;
+  }
+
+  .product-card {
+    min-height: 540px;
+  }
+
+  .hero-visual {
+    margin-top: -0.25rem;
+  }
+
+  .hero-ingredient-one {
+    left: 0;
+  }
+
+  .hero-ingredient-two {
+    right: 0;
+  }
+}
