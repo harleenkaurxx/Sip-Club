@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, useEffect, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, useEffect, useState } from "react";
 
 interface FlavourItem {
   id: string;
@@ -133,10 +133,10 @@ const heroFlavours: FlavourItem[] = [
     alt: "Strawberry boba milk tea with fresh strawberries and tapioca pearls",
     ingredients: ["/assets/ing-tapioca.jpg", "/assets/ing-boba-strawberry.jpg"],
     ingredientAlts: ["Glossy dark tapioca pearls", "Fresh sliced strawberries"],
-    color: "#9D8BFF",
+    color: "#FFE69A",
     ink: "#8F183F",
-    accent: "#C8EF75",
-    dotColor: "#C8EF75",
+    accent: "#9D8BFF",
+    dotColor: "#F32D68",
     title: ["Chew The", "Good Mood."],
     description: "Creamy, playful and full of little surprises.",
     builderPreset: ["Fruit Tea", "Oat", "Classic", "Boba"],
@@ -151,7 +151,26 @@ const customOptions = [
 ];
 
 function Arrow() {
-  return <span aria-hidden="true">↗</span>;
+  return (
+    <span className="cta-arrow" aria-hidden="true">
+      ↗
+    </span>
+  );
+}
+
+function handleMagneticMove(event: MouseEvent<HTMLElement>, strength = 6) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = event.currentTarget;
+  const rect = target.getBoundingClientRect();
+  const offsetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2 * strength;
+  const offsetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2 * strength;
+  target.style.setProperty("--mx", `${offsetX.toFixed(2)}px`);
+  target.style.setProperty("--my", `${offsetY.toFixed(2)}px`);
+}
+
+function handleMagneticLeave(event: MouseEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty("--mx", "0px");
+  event.currentTarget.style.setProperty("--my", "0px");
 }
 
 function getPreviewVisual(selections: string[]) {
@@ -221,6 +240,40 @@ export default function App() {
     const elements = document.querySelectorAll(".reveal");
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let rafId = 0;
+
+    const updateScrollProducts = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 1;
+      const targets = document.querySelectorAll<HTMLElement>("[data-scroll-product]");
+      targets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        const clamped = Math.max(-1, Math.min(1, centerOffset));
+        const proximity = 1 - Math.min(1, Math.abs(clamped));
+        el.style.setProperty("--scroll-shift", clamped.toFixed(3));
+        el.style.setProperty("--scroll-scale", proximity.toFixed(3));
+      });
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollProducts);
+      }
+    };
+
+    updateScrollProducts();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -326,7 +379,9 @@ export default function App() {
             )}
             <a
               href="#build"
-              className="rounded-full bg-[#C8EF75] px-6 py-3 text-sm font-extrabold uppercase text-[#8F183F] transition-transform hover:-translate-y-1"
+              onMouseMove={(e) => handleMagneticMove(e, 5)}
+              onMouseLeave={handleMagneticLeave}
+              className="magnetic-cta rounded-full bg-[#C8EF75] px-6 py-3 text-sm font-extrabold uppercase text-[#8F183F] hover:shadow-md"
             >
               Let&apos;s Sip <Arrow />
             </a>
@@ -381,8 +436,8 @@ export default function App() {
               className="hero-title max-w-5xl text-[15.5vw] font-extrabold uppercase leading-[0.78] tracking-[-0.075em] sm:text-[12.5vw] lg:text-[7.2vw]"
             >
               {heroFlavour.title.map((line) => (
-                <span className="hero-title-line" key={`${heroFlavour.id}-${line}`}>
-                  {line}
+                <span className="hero-title-mask" key={`${heroFlavour.id}-${line}`}>
+                  <span className="hero-title-line">{line}</span>
                 </span>
               ))}
             </h1>
@@ -421,38 +476,40 @@ export default function App() {
             aria-label={`${heroFlavour.label} showcase`}
             className="hero-visual relative mx-auto h-[50vh] w-full max-w-[560px] lg:h-[76vh]"
           >
-            <div className="hero-photo-float relative h-full w-full">
-              {heroFlavours.map((flavour, index) => (
-                <img
-                  key={flavour.id}
-                  src={flavour.image}
-                  alt={activeFlavour === index ? flavour.alt : ""}
-                  aria-hidden={activeFlavour !== index}
-                  className={`hero-drink-image ${activeFlavour === index ? "is-active" : ""}`}
-                />
-              ))}
-
-              <span className="hero-ingredient hero-ingredient-one" aria-hidden="true">
+            <div className="hero-drink-entrance">
+              <div className="hero-photo-float relative h-full w-full">
                 {heroFlavours.map((flavour, index) => (
                   <img
-                    key={`${flavour.id}-ing-1`}
-                    src={flavour.ingredients[0]}
-                    alt=""
-                    className={`hero-ingredient-img ${activeFlavour === index ? "is-active" : ""}`}
+                    key={flavour.id}
+                    src={flavour.image}
+                    alt={activeFlavour === index ? flavour.alt : ""}
+                    aria-hidden={activeFlavour !== index}
+                    className={`hero-drink-image ${activeFlavour === index ? "is-active" : ""}`}
                   />
                 ))}
-              </span>
 
-              <span className="hero-ingredient hero-ingredient-two" aria-hidden="true">
-                {heroFlavours.map((flavour, index) => (
-                  <img
-                    key={`${flavour.id}-ing-2`}
-                    src={flavour.ingredients[1]}
-                    alt=""
-                    className={`hero-ingredient-img ${activeFlavour === index ? "is-active" : ""}`}
-                  />
-                ))}
-              </span>
+                <span className="hero-ingredient hero-ingredient-one" aria-hidden="true">
+                  {heroFlavours.map((flavour, index) => (
+                    <img
+                      key={`${flavour.id}-ing-1`}
+                      src={flavour.ingredients[0]}
+                      alt=""
+                      className={`hero-ingredient-img ${activeFlavour === index ? "is-active" : ""}`}
+                    />
+                  ))}
+                </span>
+
+                <span className="hero-ingredient hero-ingredient-two" aria-hidden="true">
+                  {heroFlavours.map((flavour, index) => (
+                    <img
+                      key={`${flavour.id}-ing-2`}
+                      src={flavour.ingredients[1]}
+                      alt=""
+                      className={`hero-ingredient-img ${activeFlavour === index ? "is-active" : ""}`}
+                    />
+                  ))}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -460,6 +517,8 @@ export default function App() {
             <a
               className="round-cta flex size-24 shrink-0 items-center justify-center rounded-full bg-[#FFF1D6] text-center text-xs font-extrabold uppercase leading-tight text-[#8F183F] sm:size-28 sm:text-sm"
               href="#drinks"
+              onMouseMove={(e) => handleMagneticMove(e, 7)}
+              onMouseLeave={handleMagneticLeave}
             >
               <span>
                 Taste
@@ -494,7 +553,10 @@ export default function App() {
               className={`product-card reveal group relative min-h-[640px] overflow-hidden rounded-[2.25rem] p-6 md:p-9 ${
                 index % 2 ? "md:translate-y-16" : ""
               }`}
-              style={{ backgroundColor: drink.color }}
+              style={{
+                backgroundColor: drink.color,
+                transitionDelay: `${(index % 2) * 110}ms`,
+              }}
             >
               <div className="relative z-10 flex items-start justify-between">
                 <h3 className="whitespace-pre-line text-4xl font-extrabold uppercase leading-[0.86] tracking-[-0.06em] md:text-6xl">
@@ -507,7 +569,8 @@ export default function App() {
               <img
                 src={drink.image}
                 alt={drink.name.replace("\n", " ")}
-                className="absolute inset-x-0 bottom-0 h-[76%] w-full object-cover object-center transition duration-700"
+                data-scroll-product
+                className="product-card-photo absolute inset-x-0 bottom-0 h-[76%] w-full object-cover object-center"
               />
               <button
                 type="button"
@@ -515,7 +578,7 @@ export default function App() {
                   e.stopPropagation();
                   handleCustomizeDrink(drink.builderPreset);
                 }}
-                className="absolute bottom-5 left-5 right-5 z-10 flex cursor-pointer items-center justify-between rounded-full bg-[#FFF1D6]/95 px-5 py-4 text-left text-sm font-extrabold text-[#8F183F] backdrop-blur transition-transform group-hover:-translate-y-1 md:left-8 md:right-8"
+                className="cta-pill absolute bottom-5 left-5 right-5 z-10 flex cursor-pointer items-center justify-between rounded-full bg-[#FFF1D6]/95 px-5 py-4 text-left text-sm font-extrabold text-[#8F183F] backdrop-blur transition-transform group-hover:-translate-y-1 md:left-8 md:right-8"
               >
                 <span>{drink.detail}</span>
                 <Arrow />
@@ -545,7 +608,7 @@ export default function App() {
           </p>
           <a
             href="#build"
-            className="mt-6 inline-flex items-center gap-3 border-b-2 border-current pb-2 text-sm font-extrabold uppercase tracking-widest"
+            className="cta-pill mt-6 inline-flex items-center gap-3 border-b-2 border-current pb-2 text-sm font-extrabold uppercase tracking-widest"
           >
             Make it yours <Arrow />
           </a>
@@ -553,7 +616,8 @@ export default function App() {
         <img
           src="/assets/matcha.png"
           alt="Iced matcha latte"
-          className="float-image relative z-10 mx-auto mt-10 h-[52vh] w-[min(86vw,580px)] rotate-[4deg] rounded-t-[15rem] object-cover shadow-[0_30px_80px_rgba(52,89,0,0.28)] md:absolute md:bottom-[-8%] md:left-[42%] md:mt-0 md:h-[82vh] md:rotate-[5deg]"
+          data-scroll-product
+          className="float-image scroll-float-photo relative z-10 mx-auto mt-10 h-[52vh] w-[min(86vw,580px)] rotate-[4deg] rounded-t-[15rem] object-cover shadow-[0_30px_80px_rgba(52,89,0,0.28)] md:absolute md:bottom-[-8%] md:left-[42%] md:mt-0 md:h-[82vh] md:rotate-[5deg]"
         />
         <div className="pointer-events-none absolute -right-24 top-28 size-72 rounded-full border-[54px] border-[#9D8BFF] opacity-90" />
         <p className="relative z-20 mt-10 text-[10px] font-extrabold uppercase tracking-[0.3em] md:absolute md:bottom-5 md:left-10 md:mt-0">
@@ -617,7 +681,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleAddCustomDrink}
-                className="flex flex-1 cursor-pointer items-center justify-between rounded-full bg-[#F32D68] px-7 py-5 text-lg font-extrabold uppercase text-[#FFF1D6] transition-transform hover:-translate-y-1"
+                className="cta-pill flex flex-1 cursor-pointer items-center justify-between rounded-full bg-[#F32D68] px-7 py-5 text-lg font-extrabold uppercase text-[#FFF1D6] transition-transform hover:-translate-y-1"
               >
                 <span>{justAdded ? "Added to your day ✓" : "Add to my day"}</span>
                 <span>
